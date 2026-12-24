@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t credit-scorecard .
+      - name: Smoke test the image
+        run: |
+          docker run -d -p 8000:8000 --name cs credit-scorecard
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf localhost:8000/model
+          curl -sf -X POST localhost:8000/score -H 'Content-Type: application/json' \
+            -d '{"clients":[{"LIMIT_BAL":50000,"EDUCATION":2,"STATUS_0":2,"STATUS_1":0,"BILL_0":40000,"BILL_1":38000,"PAYAMT_0":0}]}'
+          docker logs cs

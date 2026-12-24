@@ -1,0 +1,26 @@
+{
+ "name": "credit-scorecard",
+ "version": 4,
+ "trained_on": "2005-08",
+ "run_id": "437c712b772e468e83efe68e93d728ab",
+ "features": [
+  "STATUS_0",
+  "PAYR_0",
+  "UTIL_0",
+  "LIMIT_BAL",
+  "PAYAMT_0",
+  "EDUCATION"
+ ],
+ "coef": {
+  "STATUS_0": 0.9055624585656946,
+  "PAYR_0": 0.27360824846086657,
+  "UTIL_0": 0.30152034833274693,
+  "LIMIT_BAL": 0.1358238787614667,
+  "PAYAMT_0": 0.3371253078406871,
+  "EDUCATION": 0.14792160184996606
+ },
+ "intercept": -2.2229099620170842,
+ "label": "2+ months late next month",
+ "data_sha256_prefix": "30c6be3a",
+ "gate": "Champion/challenger gate, frozen 2026-12-24 before any month was scored."
+}

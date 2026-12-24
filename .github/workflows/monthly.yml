@@ -1,0 +1,33 @@
+name: monthly-run
+# Re-runs the full train → gate → score → monitor loop from the UCI source file and keeps the outputs as an artefact.
+# The data are a fixed 2005 cohort, so each run must reproduce results.json; a difference means code or data changed.
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Download UCI #350
+        run: |
+          mkdir -p data/raw && cd data/raw
+          curl -sfL -o uci.zip https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip
+          unzip -o uci.zip
+      - run: cp results.json results_committed.json && python pipeline.py
+      - name: Compare with the committed results
+        run: python -c "import json;a=json.load(open('results.json'));b=json.load(open('results_committed.json'));a.pop('final_champion');b.pop('final_champion');print('reproduced' if a['log']==b['log'] else 'DIFFERENT');exit(a['log']!=b['log'])"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monthly-run
+          path: |
+            results.json
+            mlflow.db
+            mlruns/
+            model/
