@@ -2,6 +2,8 @@
 
 The [credit-risk-validation](https://github.com/SETOsfk/credit-risk-validation) project built and validated a scorecard once. This project runs a scorecard the way a bank does: every month it scores new data, checks for drift, retrains, and lets a new model in only through a written gate. Every run is tracked in MLflow, the champion is served by a FastAPI service in Docker, and GitHub Actions tests, builds and re-runs the whole loop.
 
+**Live API:** https://credit-risk-mlops-52y5.onrender.com/docs (Render free tier: it sleeps when idle, so the first call can take about 50 seconds).
+
 The data have six real months (UCI *Default of Credit Card Clients*, Taiwan, April–September 2005, 30,000 clients), so the drift here is observed, not injected.
 
 ## Results (test clients, 6,000 per month, frozen split from the validation project)
